@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID administrator terverifikasi yang dapat mengelola konten portofolio.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Email Google administrator."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Nama tampilan administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu server pencatatan admin."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Konten profil utama, foto, video perkenalan, dan kontak pada portofolio Budi Santosa, ST.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fullTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "school": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "officeHours": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "portrait": { "type": "string", "maxLength": 1000 },
+        "portraitAlt": { "type": "string", "maxLength": 240 },
+        "introVideoUrl": { "type": "string", "maxLength": 1000 },
+        "kicker": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "bio": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "philosophy": { "type": "string", "maxLength": 1000 },
+        "education": {
+          "type": "array",
+          "description": "Daftar maksimal 10 riwayat pendidikan."
+        },
+        "ownerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "fullTitle",
+        "role",
+        "school",
+        "location",
+        "email",
+        "officeHours",
+        "portrait",
+        "portraitAlt",
+        "introVideoUrl",
+        "kicker",
+        "headline",
+        "bio",
+        "philosophy",
+        "education",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioWork": {
+      "title": "PortfolioWork",
+      "description": "Item karya pembelajaran, proyek siswa, video dokumentasi, dan sertifikat.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["pembelajaran", "proyek", "video", "sertifikat"]
+        },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "issuerOrContext": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "imageAlt": { "type": "string", "maxLength": 240 },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "credentialCode": { "type": "string", "maxLength": 120 },
+        "highlights": {
+          "type": "array",
+          "description": "Daftar maksimal 10 poin utama."
+        },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "categoryLabel",
+        "year",
+        "issuerOrContext",
+        "summary",
+        "description",
+        "image",
+        "imageAlt",
+        "videoUrl",
+        "credentialCode",
+        "highlights",
+        "sortOrder",
+        "published",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioSkill": {
+      "title": "PortfolioSkill",
+      "description": "Bilah keahlian Informatika, KKA & AI, dan Pedagogi.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": ["informatika", "kka", "pedagogi"]
+        },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "level": { "type": "number" },
+        "levelText": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "category",
+        "categoryLabel",
+        "level",
+        "levelText",
+        "note",
+        "sortOrder",
+        "published",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioExperience": {
+      "title": "PortfolioExperience",
+      "description": "Entri linimasa pengalaman mengajar dan karier.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "highlights": {
+          "type": "array",
+          "description": "Daftar maksimal 10 poin pencapaian."
+        },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "authorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "period",
+        "role",
+        "institution",
+        "location",
+        "summary",
+        "highlights",
+        "sortOrder",
+        "published",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Koleksi kontrol akses administrator (RBAC). Hanya admin terverifikasi yang dapat membaca atau menulis."
+    },
+    "/portfolioProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Profil utama situs portofolio (ID dokumen: main). Dapat dibaca publik, hanya diubah admin."
+    },
+    "/portfolioWorks/{workId}": {
+      "schema": { "$ref": "#/entities/PortfolioWork" },
+      "description": "Koleksi karya pembelajaran, proyek siswa, video, dan sertifikat. Item published=true dapat dibaca publik."
+    },
+    "/portfolioSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/PortfolioSkill" },
+      "description": "Koleksi bilah keahlian. Item published=true dapat dibaca publik."
+    },
+    "/portfolioExperiences/{expId}": {
+      "schema": { "$ref": "#/entities/PortfolioExperience" },
+      "description": "Koleksi linimasa pengalaman mengajar. Item published=true dapat dibaca publik."
+    }
+  }
+}

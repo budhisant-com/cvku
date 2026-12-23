@@ -1,0 +1,6 @@
+{
+  "name": "Budi Santosa — Portofolio Guru Informatika & KKA",
+  "description": "Website portofolio resmi Budi Santosa, Guru Informatika serta Koding dan Kecerdasan Artifisial (KKA) SMK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

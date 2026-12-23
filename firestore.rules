@@ -1,0 +1,296 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'budisantosa80@guru.smk.belajar.id';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin()
+        || (isVerifiedUser()
+            && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeStringList(items, maxItems) {
+      return items is list
+        && items.size() <= maxItems
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 400));
+    }
+
+    // --- Validation Blueprints (called on BOTH create & update; no existing()/diff() inside) ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && isStringBounded(data.email, 3, 160)
+        && (!('displayName' in data) || isStringBounded(data.displayName, 0, 120))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPortfolioProfile(data) {
+      return data.keys().hasAll([
+          'name', 'fullTitle', 'role', 'school', 'location',
+          'email', 'officeHours', 'portrait', 'portraitAlt', 'introVideoUrl',
+          'kicker', 'headline', 'bio', 'philosophy', 'education',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'fullTitle', 'role', 'school', 'location',
+          'email', 'officeHours', 'portrait', 'portraitAlt', 'introVideoUrl',
+          'kicker', 'headline', 'bio', 'philosophy', 'education',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.name, 1, 120)
+        && isStringBounded(data.fullTitle, 1, 120)
+        && isStringBounded(data.role, 1, 160)
+        && isStringBounded(data.school, 1, 160)
+        && isStringBounded(data.location, 1, 160)
+        && isStringBounded(data.email, 3, 160)
+        && isStringBounded(data.officeHours, 1, 120)
+        && isStringBounded(data.portrait, 0, 1000)
+        && isStringBounded(data.portraitAlt, 0, 240)
+        && isStringBounded(data.introVideoUrl, 0, 1000)
+        && isStringBounded(data.kicker, 0, 120)
+        && isStringBounded(data.headline, 1, 200)
+        && isStringBounded(data.bio, 1, 1500)
+        && isStringBounded(data.philosophy, 0, 1000)
+        && isSafeStringList(data.education, 10)
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioWork(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'credentialCode', 'highlights', 'sortOrder', 'published',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'credentialCode', 'highlights', 'sortOrder', 'published',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.title, 1, 160)
+        && data.category in ['pembelajaran', 'proyek', 'video', 'sertifikat']
+        && isStringBounded(data.categoryLabel, 1, 60)
+        && isStringBounded(data.year, 4, 20)
+        && isStringBounded(data.issuerOrContext, 1, 160)
+        && isStringBounded(data.summary, 1, 400)
+        && isStringBounded(data.description, 1, 2500)
+        && isStringBounded(data.image, 0, 1000)
+        && isStringBounded(data.imageAlt, 0, 240)
+        && isStringBounded(data.videoUrl, 0, 1000)
+        && isStringBounded(data.credentialCode, 0, 120)
+        && isSafeStringList(data.highlights, 10)
+        && (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000)
+        && (data.published is bool)
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioSkill(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'categoryLabel', 'level', 'levelText',
+          'note', 'sortOrder', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'categoryLabel', 'level', 'levelText',
+          'note', 'sortOrder', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.name, 1, 140)
+        && data.category in ['informatika', 'kka', 'pedagogi']
+        && isStringBounded(data.categoryLabel, 1, 60)
+        && (data.level is number && data.level >= 0 && data.level <= 100)
+        && isStringBounded(data.levelText, 1, 40)
+        && isStringBounded(data.note, 0, 300)
+        && (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000)
+        && (data.published is bool)
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioExperience(data) {
+      return data.keys().hasAll([
+          'period', 'role', 'institution', 'location', 'summary',
+          'highlights', 'sortOrder', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'period', 'role', 'institution', 'location', 'summary',
+          'highlights', 'sortOrder', 'published', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && isStringBounded(data.period, 1, 80)
+        && isStringBounded(data.role, 1, 160)
+        && isStringBounded(data.institution, 1, 160)
+        && isStringBounded(data.location, 1, 120)
+        && isStringBounded(data.summary, 1, 600)
+        && isSafeStringList(data.highlights, 10)
+        && (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000)
+        && (data.published is bool)
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Admin Registry (Strictly private to verified admins; no self-escalation)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (adminId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isBootstrapAdmin();
+      allow update: if isSignedIn()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName'])
+        && isBootstrapAdmin();
+      allow delete: if isValidId(adminId) && isBootstrapAdmin() && adminId != request.auth.uid;
+    }
+
+    // 2. Portfolio Profile (Single doc 'main': public get, admin create/update)
+    match /portfolioProfile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main';
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidPortfolioProfile(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidPortfolioProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'fullTitle', 'role', 'school', 'location',
+          'email', 'officeHours', 'portrait', 'portraitAlt', 'introVideoUrl',
+          'kicker', 'headline', 'bio', 'philosophy', 'education', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 3. Portfolio Works (Text, Photo, Video, Certificates)
+    match /portfolioWorks/{workId} {
+      allow get: if isValidId(workId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(workId)
+        && isValidPortfolioWork(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(workId)
+        && isValidPortfolioWork(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'credentialCode', 'highlights', 'sortOrder', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(workId) && isAdmin();
+    }
+
+    // 4. Portfolio Skills (Skill bars)
+    match /portfolioSkills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(skillId)
+        && isValidPortfolioSkill(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(skillId)
+        && isValidPortfolioSkill(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'categoryLabel', 'level', 'levelText',
+          'note', 'sortOrder', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(skillId) && isAdmin();
+    }
+
+    // 5. Portfolio Experiences (Timeline)
+    match /portfolioExperiences/{expId} {
+      allow get: if isValidId(expId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(expId)
+        && isValidPortfolioExperience(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(expId)
+        && isValidPortfolioExperience(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'period', 'role', 'institution', 'location', 'summary',
+          'highlights', 'sortOrder', 'published', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(expId) && isAdmin();
+    }
+  }
+}
