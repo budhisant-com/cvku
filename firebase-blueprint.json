@@ -84,7 +84,7 @@
         "title": { "type": "string", "minLength": 1, "maxLength": 160 },
         "category": {
           "type": "string",
-          "enum": ["pembelajaran", "proyek", "video", "sertifikat"]
+          "enum": ["pembelajaran", "proyek", "website", "video", "sertifikat"]
         },
         "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
         "year": { "type": "string", "minLength": 4, "maxLength": 20 },
@@ -94,6 +94,7 @@
         "image": { "type": "string", "maxLength": 1000 },
         "imageAlt": { "type": "string", "maxLength": 240 },
         "videoUrl": { "type": "string", "maxLength": 1000 },
+        "externalUrl": { "type": "string", "maxLength": 1000 },
         "credentialCode": { "type": "string", "maxLength": 120 },
         "highlights": {
           "type": "array",
@@ -120,6 +121,7 @@
         "image",
         "imageAlt",
         "videoUrl",
+        "externalUrl",
         "credentialCode",
         "highlights",
         "sortOrder",

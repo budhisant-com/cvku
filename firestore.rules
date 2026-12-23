@@ -96,18 +96,18 @@ service cloud.firestore {
     function isValidPortfolioWork(data) {
       return data.keys().hasAll([
           'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
-          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl', 'externalUrl',
           'credentialCode', 'highlights', 'sortOrder', 'published',
           'authorId', 'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
           'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
-          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl', 'externalUrl',
           'credentialCode', 'highlights', 'sortOrder', 'published',
           'authorId', 'createdAt', 'updatedAt'
         ])
         && isStringBounded(data.title, 1, 160)
-        && data.category in ['pembelajaran', 'proyek', 'video', 'sertifikat']
+        && data.category in ['pembelajaran', 'proyek', 'website', 'video', 'sertifikat']
         && isStringBounded(data.categoryLabel, 1, 60)
         && isStringBounded(data.year, 4, 20)
         && isStringBounded(data.issuerOrContext, 1, 160)
@@ -116,6 +116,7 @@ service cloud.firestore {
         && isStringBounded(data.image, 0, 1000)
         && isStringBounded(data.imageAlt, 0, 240)
         && isStringBounded(data.videoUrl, 0, 1000)
+        && isStringBounded(data.externalUrl, 0, 1000)
         && isStringBounded(data.credentialCode, 0, 120)
         && isSafeStringList(data.highlights, 10)
         && (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000)
@@ -236,7 +237,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'title', 'category', 'categoryLabel', 'year', 'issuerOrContext',
-          'summary', 'description', 'image', 'imageAlt', 'videoUrl',
+          'summary', 'description', 'image', 'imageAlt', 'videoUrl', 'externalUrl',
           'credentialCode', 'highlights', 'sortOrder', 'published', 'updatedAt'
         ])
         && isAdmin();

@@ -32,7 +32,7 @@ import {
 } from '../lib/firebase';
 import { sanitizeMediaUrl } from './media';
 
-const MAX_ITEMS_PER_COLLECTION = 50;
+const MAX_ITEMS_PER_COLLECTION = 80;
 
 const PROFILE_DOC_PATH = 'portfolioProfile';
 const WORKS_PATH = 'portfolioWorks';
@@ -158,6 +158,7 @@ export async function fetchPublicPortfolio(): Promise<PortfolioSnapshot> {
             image: sanitizeMediaUrl(String(d.image ?? '')),
             imageAlt: String(d.imageAlt ?? ''),
             videoUrl: sanitizeMediaUrl(String(d.videoUrl ?? '')),
+            externalUrl: sanitizeMediaUrl(String(d.externalUrl ?? '')),
             credentialCode: String(d.credentialCode ?? ''),
             highlights: Array.isArray(d.highlights) ? d.highlights.map(String) : [],
             sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 99,
@@ -308,6 +309,7 @@ export async function fetchAdminPortfolio(): Promise<PortfolioSnapshot> {
           image: sanitizeMediaUrl(String(d.image ?? '')),
           imageAlt: String(d.imageAlt ?? ''),
           videoUrl: sanitizeMediaUrl(String(d.videoUrl ?? '')),
+          externalUrl: sanitizeMediaUrl(String(d.externalUrl ?? '')),
           credentialCode: String(d.credentialCode ?? ''),
           highlights: Array.isArray(d.highlights) ? d.highlights.map(String) : [],
           sortOrder: typeof d.sortOrder === 'number' ? d.sortOrder : 99,
@@ -437,6 +439,7 @@ export async function saveWork(
     image: clip(sanitizeMediaUrl(work.image ?? ''), 1000),
     imageAlt: clip(work.imageAlt, 240),
     videoUrl: clip(sanitizeMediaUrl(work.videoUrl ?? ''), 1000),
+    externalUrl: clip(sanitizeMediaUrl(work.externalUrl ?? ''), 1000),
     credentialCode: clip(work.credentialCode, 120),
     highlights: sanitizeStringList(work.highlights, 10, 400),
     sortOrder: Math.max(0, Math.min(10000, Number(work.sortOrder ?? 10))),
@@ -605,6 +608,7 @@ export async function seedInitialContentToFirestore(uid: string): Promise<void> 
       image: w.image ?? '',
       imageAlt: w.imageAlt ?? '',
       videoUrl: w.videoUrl ?? '',
+      externalUrl: w.externalUrl ?? '',
       credentialCode: w.credentialCode ?? '',
       highlights: w.highlights,
       sortOrder: index + 1,

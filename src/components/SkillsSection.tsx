@@ -25,7 +25,7 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     observer.observe(node);
@@ -48,18 +48,26 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
             <p className="text-xs font-medium tracking-wide text-[#1D4ED8]">
-              Kompetensi Utama
+              Keahlian &amp; Sertifikasi
             </p>
             <h2
               id="keahlian-heading"
               className="mt-2 font-display text-3xl font-bold tracking-tight text-[#18181B] sm:text-4xl"
             >
-              Keahlian Informatika, KKA, dan Pedagogi
+              Sertifikasi &amp; Kompetensi Profesional
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#52525B]">
-              Perpaduan penguasaan teknis rekayasa perangkat lunak, kecerdasan
-              artifisial terapan, serta perancangan pembelajaran kejuruan yang
-              mudah dipahami siswa.
+              Daftar keahlian tersertifikasi dari{' '}
+              <a
+                href="https://cakbudi.my.id/#sertifikasi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#1D4ED8] hover:underline"
+              >
+                cakbudi.my.id
+              </a>{' '}
+              mencakup Informatika, Cloud, Keamanan Siber, AI, dan pelatihan
+              teknologi pendidikan.
             </p>
           </div>
 
@@ -90,45 +98,57 @@ export function SkillsSection({ skills }: SkillsSectionProps) {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {filteredSkills.map((skill) => (
-            <div key={skill.id} className="flex flex-col">
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-[15px] font-semibold text-[#18181B]">
-                  {skill.name}
-                </h3>
-                <span className="font-mono text-xs font-medium text-[#1D4ED8] tabular-nums shrink-0">
-                  {skill.level}%
-                </span>
-              </div>
-
-              <div className="mt-1 flex items-center gap-2 text-xs text-[#71717A]">
-                <span>{skill.categoryLabel}</span>
-                <span aria-hidden="true">·</span>
-                <span>{skill.levelText}</span>
-              </div>
-
+        <div className="mt-12 grid gap-x-10 gap-y-6 md:grid-cols-2">
+          {filteredSkills.map((skill) => {
+            const isCertifiedBadge = skill.level >= 100;
+            return (
               <div
-                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#F4F4F5]"
-                role="progressbar"
-                aria-label={skill.name}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={skill.level}
+                key={skill.id}
+                className="flex flex-col border-b border-[#F4F4F5] pb-5"
               >
-                <div
-                  className="h-full w-full origin-left rounded-full bg-[#1D4ED8] transition-transform duration-700 ease-out"
-                  style={{
-                    transform: barsVisible ? `scaleX(${skill.level / 100})` : 'scaleX(0)',
-                  }}
-                />
-              </div>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-[15px] font-semibold leading-snug text-[#18181B]">
+                    {skill.name}
+                  </h3>
+                  <span className="font-mono text-xs font-medium text-[#1D4ED8] tabular-nums shrink-0">
+                    {isCertifiedBadge ? skill.levelText : `${skill.level}%`}
+                  </span>
+                </div>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-[#52525B]">
-                {skill.note}
-              </p>
-            </div>
-          ))}
+                <div className="mt-1 flex items-center gap-2 text-xs text-[#71717A]">
+                  <span>{skill.categoryLabel}</span>
+                  {!isCertifiedBadge && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{skill.levelText}</span>
+                    </>
+                  )}
+                </div>
+
+                <div
+                  className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#F4F4F5]"
+                  role="progressbar"
+                  aria-label={skill.name}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={skill.level}
+                >
+                  <div
+                    className="h-full w-full origin-left rounded-full bg-[#1D4ED8] transition-transform duration-700 ease-out"
+                    style={{
+                      transform: barsVisible
+                        ? `scaleX(${Math.min(1, Math.max(0, skill.level / 100))})`
+                        : 'scaleX(0)',
+                    }}
+                  />
+                </div>
+
+                <p className="mt-2 text-xs leading-relaxed text-[#52525B]">
+                  {skill.note}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

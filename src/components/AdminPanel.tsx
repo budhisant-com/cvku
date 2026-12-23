@@ -229,6 +229,7 @@ export function AdminPanel({
       image: '',
       imageAlt: '',
       videoUrl: '',
+      externalUrl: '',
       credentialCode: '',
       highlights: [],
       sortOrder: adminSnapshot.works.length + 1,
@@ -914,8 +915,9 @@ export function AdminPanel({
                               }}
                               className={inputClass}
                             >
-                              <option value="pembelajaran">Karya Pembelajaran</option>
-                              <option value="proyek">Proyek Siswa</option>
+                              <option value="pembelajaran">Media Pembelajaran</option>
+                              <option value="proyek">Aplikasi</option>
+                              <option value="website">Website</option>
                               <option value="video">Video</option>
                               <option value="sertifikat">Sertifikat</option>
                             </select>
@@ -1082,6 +1084,25 @@ export function AdminPanel({
                           maxLength={1000}
                         />
                         <VideoPreview url={editingWork.videoUrl ?? ''} />
+                      </div>
+
+                      {/* External Work URL */}
+                      <div>
+                        <label className="block text-xs font-medium text-[#3F3F46]">
+                          Tautan Karya / Website (Opsional — URL HTTPS)
+                        </label>
+                        <input
+                          type="text"
+                          value={editingWork.externalUrl ?? ''}
+                          onChange={(e) =>
+                            setEditingWork((w) =>
+                              w ? { ...w, externalUrl: e.target.value } : w
+                            )
+                          }
+                          placeholder="https://budh1sant.github.io/... atau https://..."
+                          className={inputClass}
+                          maxLength={1000}
+                        />
                       </div>
 
                       <div>
