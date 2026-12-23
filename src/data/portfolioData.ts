@@ -105,7 +105,7 @@ export const PROFILE_DATA: ProfileData = {
   location: 'Surabaya, Jawa Timur',
   email: 'budisantosa80@guru.smk.belajar.id',
   officeHours: 'Senin – Jumat, 08.00 – 15.30 WIB',
-  portrait: '/src/assets/images/budi_portrait_1797998870077.jpg',
+  portrait: '/assets/aistudio/photo_2024-02-09_22-43-00_efd689ff.jpg',
   portraitAlt: 'Potret resmi Budi Santosa, ST, Guru Informatika dan KKA',
   introVideoUrl: '',
   kicker: 'Pendidik Vokasi · Informatika & KKA',

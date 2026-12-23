@@ -110,7 +110,13 @@ export async function fetchPublicPortfolio(): Promise<PortfolioSnapshot> {
         location: String(d.location ?? PROFILE_DATA.location),
         email: String(d.email ?? PROFILE_DATA.email),
         officeHours: String(d.officeHours ?? PROFILE_DATA.officeHours),
-        portrait: sanitizeMediaUrl(String(d.portrait ?? '')) || PROFILE_DATA.portrait,
+        portrait: (() => {
+          const url = sanitizeMediaUrl(String(d.portrait ?? ''));
+          if (!url || url === '/src/assets/images/budi_portrait_1797998870077.jpg') {
+            return PROFILE_DATA.portrait;
+          }
+          return url;
+        })(),
         portraitAlt: String(d.portraitAlt ?? PROFILE_DATA.portraitAlt),
         introVideoUrl: sanitizeMediaUrl(String(d.introVideoUrl ?? '')),
         kicker: String(d.kicker ?? PROFILE_DATA.kicker),
@@ -259,7 +265,13 @@ export async function fetchAdminPortfolio(): Promise<PortfolioSnapshot> {
         location: String(d.location ?? PROFILE_DATA.location),
         email: String(d.email ?? PROFILE_DATA.email),
         officeHours: String(d.officeHours ?? PROFILE_DATA.officeHours),
-        portrait: sanitizeMediaUrl(String(d.portrait ?? '')) || PROFILE_DATA.portrait,
+        portrait: (() => {
+          const url = sanitizeMediaUrl(String(d.portrait ?? ''));
+          if (!url || url === '/src/assets/images/budi_portrait_1797998870077.jpg') {
+            return PROFILE_DATA.portrait;
+          }
+          return url;
+        })(),
         portraitAlt: String(d.portraitAlt ?? PROFILE_DATA.portraitAlt),
         introVideoUrl: sanitizeMediaUrl(String(d.introVideoUrl ?? '')),
         kicker: String(d.kicker ?? PROFILE_DATA.kicker),

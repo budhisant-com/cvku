@@ -6,7 +6,7 @@ export interface BuiltInMediaItem {
 export const BUILTIN_PHOTOS: BuiltInMediaItem[] = [
   {
     label: 'Potret Budi Santosa, ST',
-    url: '/src/assets/images/budi_portrait_1797998870077.jpg',
+    url: '/assets/aistudio/photo_2024-02-09_22-43-00_efd689ff.jpg',
   },
   {
     label: 'Modul Ajar KKA & Kode Python',
